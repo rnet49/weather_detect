@@ -9,20 +9,18 @@ def print_weather(city, data):
     now = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     print(f"\n🕒 Время запроса: {now}")
-    print(f"📍 Город: {city}")
-    print(f"☁ Погода: {data['description'].capitalize()}")
-    print(f"🌡 Температура: {data['temperature']:.1f} °C")
-    print(f"💨 Ветер: {data['wind_speed']:.1f} м/с")
+    print(f" Город: {city}")
+    print(f" Погода: {data['description'].capitalize()}")
+    print(f" Температура: {data['temperature']:.1f} °C")
+    print(f" Ветер: {data['wind_speed']:.1f} м/с")
 
 def print_history_pandas(rows):
     if not rows:
         print("\nИстория запросов пуста")
         return
 
-    # Превращаем строки из SQLite в список словарей
     data = []
     for row in rows:
-        # row = (id, time, city, description, temperature, wind_speed)
         data.append({
             "ID": row[0],
             "Время": datetime.strptime(row[1], "%Y-%m-%d %H:%M:%S").strftime("%d.%m.%Y %H:%M"),
@@ -33,7 +31,6 @@ def print_history_pandas(rows):
         })
 
     df = pd.DataFrame(data)
-    # Красивый вывод с выравниванием по центру
     print("\n" + df.to_string(index=False, justify='center'))
 
 
