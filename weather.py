@@ -10,8 +10,11 @@ def parse_weather(data):
     return {
         "description": data["weather"][0]["description"],
         "temperature": data["main"]["temp"],
+        "feels_like": data["main"]["feels_like"],
         "wind_speed": data["wind"]["speed"],
+        "timezone": data["timezone"]
     }
+
 
 
 def get_weather_by_city(city):

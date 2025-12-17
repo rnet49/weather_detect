@@ -1,18 +1,30 @@
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from weather import get_weather_by_city, get_weather_by_coords
 from location import get_current_location
 from database import init_db, save_history, get_last_requests
 
 
-def print_weather(city, data):
-    now = datetime.now().strftime("%d.%m.%Y %H:%M")
+def format_city_time(timezone_seconds):
 
-    print(f"\n🕒 Время запроса: {now}")
-    print(f" Город: {city}")
-    print(f" Погода: {data['description'].capitalize()}")
-    print(f" Температура: {data['temperature']:.1f} °C")
-    print(f" Ветер: {data['wind_speed']:.1f} м/с")
+    tz = timezone(timedelta(seconds=timezone_seconds))
+    city_time = datetime.now(tz)
+
+    time_str = city_time.strftime("%Y-%m-%d %H:%M:%S%z")
+
+
+    return time_str[:-2] + ":" + time_str[-2:]
+
+def print_weather(city, data):
+    current_time = format_city_time(data["timezone"])
+
+    print(f"\n Текущее время: {current_time}")
+    print(f" Название города: {city}")
+    print(f" Погодные условия: {data['description'].capitalize()}")
+    print(f" Текущая температура: {data['temperature']:.1f} °C")
+    print(f" Ощущается как: {data['feels_like']:.1f} °C")
+    print(f" Скорость ветра: {data['wind_speed']:.1f} м/с")
+
 
 def print_history_pandas(rows):
     if not rows:
@@ -72,11 +84,18 @@ def main():
 
         elif choice == "3":
             n = input("Сколько последних запросов показать? ")
-            if n.isdigit():
-                rows = get_last_requests(int(n))
-                print_history_pandas(rows)
-            else:
-                print("Введите число")
+
+            try:
+                n = int(n)
+                if n <= 0:
+                    print("Введите положительное число больше нуля")
+                else:
+                    rows = get_last_requests(n)
+                    print_history_pandas(rows)
+            except ValueError:
+                print("Введите корректное целое число")
+
+
 
         elif choice == "4":
             print("Выход...")
